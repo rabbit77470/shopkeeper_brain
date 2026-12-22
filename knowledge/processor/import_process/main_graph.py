@@ -2,6 +2,8 @@
     导入 流程 主图
     使用LangGraph构建文档导入工作流
 """
+import json
+
 from langgraph.graph.state import CompiledStateGraph, StateGraph
 
 from knowledge.processor.import_process.nodes.bge_embedding import BgeEmbeddingChunksNode
@@ -66,28 +68,36 @@ def create_import_graph() -> CompiledStateGraph:
     compiled_graph=import_graph.compile()
     return  compiled_graph
 
+kb_import_process_graph = create_import_graph()
+
 def run_import_graph(inputState: ImportGraphState):
     #获取编译图对象
-    compiled_graph = create_import_graph()
+
     #创建 图输入state
     init_state = create_default_state(**inputState)
     final_state = None
-    for event in compiled_graph.stream(init_state):
+    for event in kb_import_process_graph.stream(init_state):
         for node_name,process_state in event.items():#每个节点执行任务后，都会封装成我们的事件对象，可以获取节点名称和节点
-            print(f"Node:{node_name},Event:{process_state}")
+            #print(f"Node:{node_name},Process_state:{process_state}")
+            print(f"运行节点：{node_name}")
             final_state = process_state
-    print(f"最终状态：{final_state}")
-    # 打印图
-    compiled_graph.get_graph().print_ascii()
+
+
+
     return final_state
 
 if __name__ == "__main__":
     input_state = {
         "import_file_path": r"D:\28735\doc\万用表RS-12的使用.pdf",#导入文件路径（原始输入）
-        "file_dir":r"D:\28735\temp_dir" #解析后去到的路径
+        "file_dir":r"D:\28735\temp_dir" ,#解析后去到的路径
+        "is_pdf_read_enabled":True
     }
 
     final_state = run_import_graph(input_state)
+
+    print(json.dumps(final_state,indent=4,ensure_ascii=False))
+    # 打印图
+    kb_import_process_graph.get_graph().print_ascii()
 
 
 
