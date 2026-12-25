@@ -73,6 +73,14 @@ class ImportConfig:
     )
     minio_secure: bool = False
 
+    # ==================== MinerU 配置 ====================
+    mineru_base_url: str = field(
+        default_factory=lambda: os.getenv("MINERU_BASE_URL", "")
+    )
+    mineru_api_token: str = field(
+        default_factory=lambda: os.getenv("MINERU_API_TOKEN", "")
+    )
+
     # ==================== 向量配置 ====================
     embedding_dim: int = field(
         default_factory=lambda: int(os.getenv("EMBEDDING_DIM", "1024"))

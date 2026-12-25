@@ -11,3 +11,4 @@ sentence-transformers
 pymongo
 mineru[all]
 openai-agents
+pypdf
